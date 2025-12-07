@@ -1,0 +1,46 @@
+{% extends "base.html" %} {% block content %}
+<h3>Webhook Events</h3>
+
+<table class="table table-bordered" id="eventsTable">
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Integration</th>
+      <th>Status</th>
+      <th>Created</th>
+      <th>Details</th>
+    </tr>
+  </thead>
+  <tbody></tbody>
+</table>
+
+<script>
+  async function loadEvents() {
+    const token = localStorage.getItem("access");
+
+    const res = await fetch("/events/list/", {
+      headers: { Authorization: "Bearer " + token },
+    });
+
+    const data = await res.json();
+
+    let rows = "";
+    data.forEach((e) => {
+      rows += `
+            <tr>
+                <td>${e.id}</td>
+                <td>${e.integration}</td>
+                <td>${e.status}</td>
+                <td>${e.created_at}</td>
+                <td><a class="btn btn-sm btn-primary" href="/events-page/${e.id}/">View</a></td>
+            </tr>
+        `;
+    });
+
+    document.querySelector("#eventsTable tbody").innerHTML = rows;
+  }
+
+  loadEvents();
+</script>
+
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h3>Create Integration</h3>
+
+<form id="createForm" style="max-width: 400px;">
+    <input class="form-control mb-2" id="name" placeholder="Name">
+    <input class="form-control mb-2" id="api_key" placeholder="API Key">
+    <input class="form-control mb-2" id="url" placeholder="Target URL">
+    <button class="btn btn-primary">Create</button>
+</form>
+
+<script>
+document.getElementById("createForm").onsubmit = async function(e){
+    e.preventDefault();
+
+    const token = localStorage.getItem("access");
+
+    await fetch("/integrations/", {
+        method: "POST",
+        headers: {
+            "Authorization": "Bearer "+token,
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            name: document.getElementById("name").value,
+            api_key: document.getElementById("api_key").value,
+            target_url: document.getElementById("url").value
+        })
+    });
+
+    alert("Integration Created");
+    window.location.href = "/integrations-page/";
+}
+</script>
+
+{% endblock %}

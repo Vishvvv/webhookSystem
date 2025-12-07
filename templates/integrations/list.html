@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h3>Integrations</h3>
+
+<a class="btn btn-success mb-3" href="/integrations-page/create/">Add Integration</a>
+
+<table class="table table-bordered" id="integrationTable">
+<thead>
+<tr>
+    <th>Name</th>
+    <th>API Key</th>
+    <th>Target URL</th>
+    <th>Created</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+
+<script>
+async function loadIntegrations() {
+    const token = localStorage.getItem("access");
+
+    const res = await fetch("/integrations/", {
+        headers: {
+            "Authorization": "Bearer " + token
+        }
+    });
+
+    const data = await res.json();
+
+    let rows = "";
+    data.forEach(i => {
+        rows += `
+        <tr>
+            <td>${i.name}</td>
+            <td>${i.api_key}</td>
+            <td>${i.target_url}</td>
+            <td>${i.created_at}</td>
+        </tr>
+        `;
+    });
+
+    document.querySelector("#integrationTable tbody").innerHTML = rows;
+}
+
+loadIntegrations();
+</script>
+
+{% endblock %}

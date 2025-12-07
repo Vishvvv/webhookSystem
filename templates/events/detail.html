@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h3>Event Details</h3>
+
+<div id="eventDetails"></div>
+
+<script>
+async function loadEvent() {
+    const token = localStorage.getItem("access");
+    const eventId = window.location.pathname.split("/").slice(-2)[0];
+
+    const res = await fetch(`/events/${eventId}/`, {
+        headers: { "Authorization": "Bearer " + token }
+    });
+
+    const data = await res.json();
+
+    let attemptsHTML = "";
+    data.attempts.forEach(a => {
+        attemptsHTML += `
+            <div class="border p-2 mb-2">
+                <strong>${a.status}</strong><br>
+                <small>${a.created_at}</small><br>
+                <pre>${a.response_body}</pre>
+            </div>
+        `;
+    });
+
+    document.getElementById("eventDetails").innerHTML = `
+        <p><strong>ID:</strong> ${data.id}</p>
+        <p><strong>Status:</strong> ${data.status}</p>
+        <p><strong>Payload:</strong></p>
+        <pre>${JSON.stringify(data.payload, null, 2)}</pre>
+
+        <h4>Attempts</h4>
+        ${attemptsHTML}
+
+        <button class="btn btn-warning" onclick="replayEvent('${data.id}')">Replay</button>
+    `;
+}
+
+async function replayEvent(eventId) {
+    const token = localStorage.getItem("access");
+
+    await fetch(`/events/${eventId}/replay/`, {
+        method: "POST",
+        headers: {
+            "Authorization": "Bearer " + token
+        }
+    });
+
+    alert("Replay triggered!");
+}
+
+loadEvent();
+</script>
+
+{% endblock %}
